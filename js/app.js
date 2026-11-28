@@ -12,7 +12,8 @@
     { id: "francais", name: "Français", icon: "📚" },
     { id: "allemand", name: "Allemand", icon: "💬" },
     { id: "geo", name: "Géographie", icon: "🗺️" },
-    { id: "sciences", name: "Sciences", icon: "🔬" }
+    { id: "sciences", name: "Sciences", icon: "🔬" },
+    { id: "histoire", name: "Histoire", icon: "🏰" }
   ];
   var QUIZ_LEN = 10, SHEET_LEN = 6;
   var COLORS = ["red", "green", "yellow", "blue"];
