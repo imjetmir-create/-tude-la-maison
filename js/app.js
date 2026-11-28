@@ -83,6 +83,7 @@
       '<div id="sbtns"><div class="sbtn" data-a="scroll|up">▲</div><div class="sbtn" data-a="scroll|down">▼</div></div>';
     var el = (focusKey && app.querySelector('[data-k="' + focusKey + '"]')) || app.querySelector(".f.def") || app.querySelector(".f");
     if (el) setFocus(el);
+    fitSheet();
     document.getElementById("main").onscroll = scrollBtns;
     scrollBtns();
     // allemand : la question est lue une fois quand elle apparaît
@@ -97,6 +98,14 @@
     if (!t) return "";
     sayNow = t;
     return btn("🔊", "desay", { cls: "btn dsay" });
+  }
+
+  // Feuille d'exercices trop haute : on resserre la mise en page, étape par étape, jusqu'à ce qu'elle tienne dans l'écran
+  function fitSheet() {
+    var m = document.getElementById("main"), g = m && m.querySelector(".sgrid");
+    if (!g) return;
+    var lv = ["sgrid", "sgrid fit1", "sgrid fit1 fit2", "sgrid fit1 fit2 fit3", "sgrid fit1 fit2 fit3 fit4"];
+    for (var i = 0; i < lv.length; i++) { g.className = lv[i]; if (m.scrollHeight <= m.clientHeight + 2) return; }
   }
 
   // Boutons ▲ ▼ pour faire défiler les longues pages (pratiques avec le pointeur de la télécommande)
