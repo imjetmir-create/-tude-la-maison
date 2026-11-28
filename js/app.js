@@ -611,7 +611,7 @@
   var JX = window.JEUX ? JEUX({
     themes: THEMES, data: data, save: save, btn: btn, toast: toast, confetti: confetti, stepsHTML: stepsHTML,
     state: function () { return S; }, go: go, render: render,
-    set: function (s) { S = s; focusKey = null; render(); }, focus: function (k) { focusKey = k; }
+    set: function (s) { S = s; focusKey = null; render(); }, focus: function (k) { focusKey = k; }, cur: function () { return focusKey; }
   }) : null;
   if (JX) for (var jv in JX.views) VIEWS[jv] = JX.views[jv];
 

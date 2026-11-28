@@ -11,10 +11,11 @@ window.JEUX = function (A) {
   function dot(col) { return '<span class="jdot" style="background:' + col + '"></span>'; }
 
   var GAMES = [
-    { v: "jqset", icon: "🧠", name: "Le grand quiz", desc: "Toute la famille, chacun à son niveau", who: "1 à 4 joueurs" },
-    { v: "j4set", icon: "🔴", name: "4 alignés", desc: "Aligne 4 jetons avant l'autre", who: "seul ou à deux" },
-    { v: "jpset", icon: "🐴", name: "Les petits chevaux", desc: "Lance le dé et rentre tes chevaux", who: "2 à 4 joueurs" },
-    { v: "jmset", icon: "🎈", name: "Le mot mystère", desc: "Trouve le mot avant que les ballons s'envolent", who: "seul ou à deux" }
+    { v: "jmset", icon: "🎈", name: "Le mot mystère", cat: 1 },
+    { v: "j4set", icon: "🔴", name: "4 alignés", cat: 2 },
+    { link: "echecs/", icon: "♞", name: "Les échecs", cat: 2 },
+    { v: "jqset", icon: "🧠", name: "Le grand quiz", cat: 3, init: function () { return qset(); } },
+    { v: "jpset", icon: "🐴", name: "Les petits chevaux", cat: 3, init: function () { return jpset(); } }
   ];
 
   /* =====================================================================
@@ -461,12 +462,17 @@ window.JEUX = function (A) {
      ===================================================================== */
   var views = {
     jmenu: function () {
-      var h = '<div class="hero"><h1>🎲 Les jeux</h1><div class="sub">À quoi veut-on jouer ?</div><div class="cards jmenu">';
-      GAMES.forEach(function (g, i) {
-        h += btn('<div class="av big">' + g.icon + '</div><div class="pn">' + g.name + '</div><div class="pc">' + g.desc + '</div><div class="pw">' + g.who + "</div>", "jgo|" + i, { cls: "card", def: i === 0 });
+      var h = '<div class="jmenu2">', first = true;
+      [[1, "🧍 Seul"], [2, "👥 À deux"], [3, "🎉 À plusieurs"]].forEach(function (c) {
+        h += '<div class="jcat"><div class="jcl">' + c[1] + '</div><div class="jcards">';
+        GAMES.forEach(function (g, i) {
+          if (g.cat !== c[0]) return;
+          h += btn('<div class="ji">' + g.icon + '</div><div class="jn">' + g.name + "</div>", g.link ? "link|" + g.link : "jgo|" + i, { cls: "card jcard", def: first, k: "g" + i });
+          first = false;
+        });
+        h += "</div></div>";
       });
-      h += btn('<div class="av big">♞</div><div class="pn">Échecs</div><div class="pc">Jouer et apprendre</div><div class="pw">seul ou à deux</div>', "link|echecs/", { cls: "card" });
-      return h + "</div></div>";
+      return h + "</div>";
     },
 
     jqset: function () {
@@ -633,13 +639,21 @@ window.JEUX = function (A) {
     }
   };
 
+  // Les autres jeux (js/jeux2.js) utilisent les mêmes outils
+  var J2 = window.JEUX2 ? JEUX2(A, { later: later, dot: dot, dice: dice, cfg: cfg, PCOL: PCOL, KEYCOL: KEYCOL, MW: MW, qFor: qFor, qsay: qsay }) : null;
+  if (J2) {
+    GAMES = GAMES.concat(J2.games);
+    for (var jv in J2.views) views[jv] = J2.views[jv];
+  }
+
   /* =====================================================================
      Actions (renvoie true si l'action concerne les jeux)
      ===================================================================== */
   function act(name, arg) {
     var s = S();
+    if (J2 && J2.act(name, arg)) return true;
     if (name === "jeux") A.go({ v: "jmenu", jg: "🎲 Jeux" });
-    else if (name === "jgo") { var g = GAMES[+arg]; A.go(g.v === "jqset" ? qset() : g.v === "jpset" ? jpset() : { v: g.v, jg: g.icon + " " + g.name }); }
+    else if (name === "jgo") { var g = GAMES[+arg]; A.go(g.init ? g.init() : { v: g.v, jg: g.icon + " " + g.name }); }
     // quiz
     else if (name === "jqpl") { s.pl[+arg] = (s.pl[+arg] + 1) % LV.length; A.render(); }
     else if (name === "jqn") { s.n = s.n === 3 ? 5 : s.n === 5 ? 10 : 3; A.render(); }
@@ -678,6 +692,7 @@ window.JEUX = function (A) {
   function key(k) {
     var s = S();
     if (!s) return false;
+    if (J2 && J2.key(k)) return true;
     if (s.v === "jquiz" && k >= 403 && k <= 406) { if (!s.fb) qanswer(k - 403); return true; }
     if (s.v === "jm") {
       if (k >= 65 && k <= 90) { jmGuess(String.fromCharCode(k)); return true; }
