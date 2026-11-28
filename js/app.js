@@ -10,7 +10,8 @@
   var SUBJECTS = [
     { id: "maths", name: "Mathématiques", icon: "🔢" },
     { id: "francais", name: "Français", icon: "📚" },
-    { id: "allemand", name: "Allemand", icon: "💬" }
+    { id: "allemand", name: "Allemand", icon: "💬" },
+    { id: "geo", name: "Géographie", icon: "🗺️" }
   ];
   var QUIZ_LEN = 10, SHEET_LEN = 6;
   var COLORS = ["red", "green", "yellow", "blue"];
@@ -374,7 +375,7 @@
       return h + '</div><div class="hint">Flèches pour choisir · <b>OK</b> pour valider · <b>Retour</b> pour revenir</div></div>';
     },
     subjects: function () {
-      var p = profile(S.pid), h = '<div class="hero"><h1>' + p.icon + " Salut " + p.name + " !</h1><div class=\"sub\">Que veux-tu travailler ?</div><div class=\"cards\">";
+      var p = profile(S.pid), h = '<div class="hero"><h1>' + p.icon + " Salut " + p.name + " !</h1><div class=\"sub\">Que veux-tu travailler ?</div><div class=\"cards c4\">";
       SUBJECTS.forEach(function (s, i) {
         var n = themesFor(p.grade, s.id).length, fx = exams(p.id)[s.id + "|final|"];
         h += btn('<div class="av big">' + s.icon + '</div><div class="pn">' + s.name + '</div><div class="pc">' + (s.soon ? "Bientôt !" : n + " thèmes" + (fx && fx.medal ? " · " + fx.medal : "")) + "</div>",
