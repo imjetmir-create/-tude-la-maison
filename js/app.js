@@ -75,6 +75,7 @@
     else if (S.gid) crumbs += ' <span class="sep">›</span> ' + kgame(S.gid)[2];
     else if (S.kw) crumbs += ' <span class="sep">›</span> ' + kworld(S.kw).name;
     else if (S.v === "kalbum") crumbs += ' <span class="sep">›</span> 📒 Mon album';
+    else if (S.jg) crumbs += (S.v === "jmenu" ? "" : ' <span class="sep">›</span> 🎲 Jeux') + ' <span class="sep">›</span> ' + S.jg;
     else if (S.sub) crumbs += ' <span class="sep">›</span> ' + subjectName(S.sub);
     // Boutons toujours visibles en haut : revenir à l'écran précédent ou à l'accueil
     var nav = S.v === "home" ? "" : '<div class="nav">' + btn("⬅ Retour", "back", { cls: "btn nav", k: "nav-back" }) + btn("🏠 Accueil", "home", { cls: "btn nav", k: "nav-home" }) + "</div>";
@@ -380,6 +381,7 @@
         h += btn('<div class="av" style="background:' + p.color + '">' + p.icon + '</div><div class="pn">' + p.name + '</div><div class="pc">' + p.cls + " · " + (p.grade === 4 ? "🌟 " + kd(p.id).st.length : "⭐ " + totalStars(p.id)) + "</div>",
           "profile|" + p.id, { cls: "card prof", def: i === 0 });
       });
+      h += btn('<div class="av big">🎲</div><div class="pn">Jeux</div><div class="pc">Pour s\'amuser</div>', "jeux", { cls: "card" });
       h += btn('<div class="av big"><svg viewBox="0 0 100 100" style="width:11vh;height:11vh" fill="#fbfaf6" stroke="#1a1a1a" stroke-width="4" stroke-linejoin="round">' +
         '<path d="M30 79 C29 63 39 55 46 47 C38 50 30 53 25 47 C22 41 33 30 39 24 L41 12 L50 21 C67 23 77 41 74 79 Z"/><circle cx="44" cy="32" r="3.5" fill="#1a1a1a" stroke="none"/>' +
         '<rect x="20" y="80" width="60" height="11" rx="3"/></svg></div><div class="pn">Échecs</div><div class="pc">Jouer et apprendre</div>', "link|echecs/", { cls: "card" });
@@ -605,6 +607,14 @@
     }
   };
 
+  // Les jeux pour se divertir (js/jeux.js) ajoutent leurs écrans et leurs actions
+  var JX = window.JEUX ? JEUX({
+    themes: THEMES, data: data, save: save, btn: btn, toast: toast, confetti: confetti, stepsHTML: stepsHTML,
+    state: function () { return S; }, go: go, render: render,
+    set: function (s) { S = s; focusKey = null; render(); }, focus: function (k) { focusKey = k; }
+  }) : null;
+  if (JX) for (var jv in JX.views) VIEWS[jv] = JX.views[jv];
+
   function choicesList(q) {
     if (q.type === "order" && S.v !== "quiz" && S.v !== "defi") return '<div class="tiles">' + q.items.map(function (w) { return '<span class="tile">' + w + "</span>"; }).join("") + "</div>";
     if (q.type !== "choice" || S.v === "quiz") return "";
@@ -699,6 +709,7 @@
 
   function act(a) {
     var p = a.split("|"), name = p[0], arg = p[1];
+    if (JX && JX.act(name, arg)) return;
     if (name === "profile") { if (profile(arg).grade === 4) { go({ v: "kworlds", pid: arg }); KSAY.play(["hello"]); } else go({ v: "subjects", pid: arg }); }
     else if (name === "kworld") { go({ v: "kgames", pid: S.pid, kw: arg }); KSAY.play(["w_" + arg, "choose"]); }
     else if (name === "kgame") kstart(arg);
@@ -753,6 +764,7 @@
 
   document.addEventListener("keydown", function (e) {
     var k = e.keyCode, cq = S.v === "defi" ? S.q : S.v === "quiz" && !S.fb ? S.qs[S.i] : null, typing = !!cq && cq.type === "num";
+    if (JX && JX.key(k)) { e.preventDefault(); return; }
     // chiffres (télécommande, clavier, pavé numérique)
     if (typing && ((k >= 48 && k <= 57) || (k >= 96 && k <= 105))) {
       e.preventDefault(); typeKey(String(k >= 96 ? k - 96 : k - 48));
