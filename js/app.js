@@ -275,8 +275,8 @@
       return h + '</div><div class="hint">Choisis avec les flèches et <b>OK</b>, ou avec les touches de couleur.</div>';
     }
     h = '<div class="pad">';
-    ["7", "8", "9", "4", "5", "6", "1", "2", "3", ",", "0", "⌫"].forEach(function (k) { h += btn(k, "key|" + k, { cls: "btn key", def: k === "5", k: "k" + k }); });
-    return h + "</div>" + btn("✔ Valider", "qok", { cls: "btn ok", k: "kok" }) + '<div class="hint">Tu peux aussi taper avec les chiffres de la télécommande.</div>';
+    ["7", "8", "9", "4", "5", "6", "1", "2", "3", ",", "0", "⌫"].forEach(function (k) { h += btn((k === "," ? '<span class="kb yellow"></span>' : k === "⌫" ? '<span class="kb red"></span>' : "") + k, "key|" + k, { cls: "btn key", def: k === "5", k: "k" + k }); });
+    return h + "</div>" + btn("✔ Valider", "qok", { cls: "btn ok", k: "kok" }) + '<div class="hint">Tu peux aussi taper avec les chiffres de la télécommande.<br>Touche <span class="kb yellow"></span> jaune = virgule · touche <span class="kb red"></span> rouge = effacer</div>';
   }
 
   /* ---------- Défi éclair : 60 secondes ---------- */
@@ -771,7 +771,8 @@
       var okb = app.querySelector('[data-k="kok"]'); if (okb) setFocus(okb);
       return;
     }
-    if (typing && (k === 188 || k === 110 || k === 190)) { e.preventDefault(); typeKey(","); return; }
+    if (typing && (k === 188 || k === 110 || k === 190 || k === 405)) { e.preventDefault(); typeKey(","); return; } // jaune = virgule
+    if (typing && k === 403) { e.preventDefault(); typeKey("⌫"); return; } // rouge = effacer
     if (typing && k === 8) { e.preventDefault(); typeKey("⌫"); return; }
     if (cq && cq.type === "order" && k === 8) { e.preventDefault(); act("tback"); return; }
     if (k === 10009 || k === 27 || k === 8) { e.preventDefault(); back(); return; }
