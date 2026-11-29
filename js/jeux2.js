@@ -952,12 +952,12 @@ window.JEUX2 = function (A, H) {
     jsnset: function () { return menuView("🐍 Le serpent", "Dirige le serpent " + U.rc("avec les flèches", "avec les flèches à l'écran ou en glissant le doigt") + " et mange les pommes pour grandir.<br>Attention à ne pas te mordre la queue !", [["🐢 Lent · on peut traverser les murs", "jsngo|1"], ["🐇 Moyen · attention aux murs", "jsngo|2"], ["🚀 Rapide · attention aux murs", "jsngo|3"]]); },
     jsn: function () {
       var s = S(), h = '<div class="j4wrap"><canvas id="jsnc" width="' + SW * CS + '" height="' + SHH * CS + '"></canvas><div class="jsnside"><div class="jsnsc">🍎 <b id="jsnsc">' + s.sc + "</b></div><div class=\"sub\">Record : " + Math.max(snBest(s), s.sc) + "</div>";
-      var tip = U.rc('<div class="hint">Les flèches pour tourner.<br><b>OK</b> pour faire une pause.</div>', "");
+      var tip = U.rc('<div class="hint">Flèches ou chiffres <b>2 4 6 8</b> pour tourner.<br>Avec le pointeur : les boutons ci-dessous.</div>', "");
       if (s.ph === "ready") h += btn("▶ Commencer", "jsnrun", { cls: "btn big2", def: true }) + tip;
       else if (s.ph === "pause") h += '<div class="jbig">⏸ Pause</div>' + btn("▶ Reprendre", "jsnrun", { cls: "btn big2", def: true });
       else if (s.ph === "over") h += '<div class="jbig bad">💥 Aïe !</div>' + (s.rec && s.sc ? '<div class="jbig good">🏆 Nouveau record !</div>' : "") + btn("🔄 Rejouer", "jsnagain", { cls: "btn big2", def: true });
       else h += tip + '<div class="f def" data-a="jsnpause" data-k="run"></div>';
-      if (U.isTouch() && s.ph !== "over") {
+      if (s.ph !== "over") {
         h += '<div class="jsnpad"><i></i>' + btn("▲", "jsnd|1", { cls: "btn jsnk" }) + "<i></i>" + btn("◀", "jsnd|0", { cls: "btn jsnk" }) +
           (s.ph === "run" ? btn("⏸", "jsnpause", { cls: "btn jsnk" }) : "<i></i>") + btn("▶", "jsnd|2", { cls: "btn jsnk" }) + "<i></i>" + btn("▼", "jsnd|3", { cls: "btn jsnk" }) + "<i></i></div>";
       }
@@ -1150,6 +1150,9 @@ window.JEUX2 = function (A, H) {
     var s = S(), cur = A.cur() || "";
     if (s.v === "jsn") {
       if (k >= 37 && k <= 40 && (s.ph === "run" || s.ph === "ready")) { snDir(s, [[-1, 0], [0, -1], [1, 0], [0, 1]][k - 37]); return true; }
+      var dg = { 50: 1, 98: 1, 52: 0, 100: 0, 54: 2, 102: 2, 56: 3, 104: 3 }[k];
+      if (dg !== undefined && (s.ph === "run" || s.ph === "ready")) { snDir(s, [[-1, 0], [0, -1], [1, 0], [0, 1]][dg]); return true; }
+      if ((k === 53 || k === 101) && s.ph === "run") { act("jsnpause"); return true; }
       if (k === 13 && s.ph === "run") { act("jsnpause"); return true; }
     }
     if (s.v === "jsu" && /^s\d+$/.test(cur) && ((k >= 48 && k <= 57) || (k >= 96 && k <= 105))) {
