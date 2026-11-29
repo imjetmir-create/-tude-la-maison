@@ -424,7 +424,20 @@ var U = (function () {
     };
   }
 
+  /* ---------- Écran tactile (tablette) ou télécommande (TV) ---------- */
+  var TT = { v: false };
+  try { TT.v = (("ontouchstart" in window) || navigator.maxTouchPoints > 0) && !/Tizen|SMART-TV|Web0S/i.test(navigator.userAgent); } catch (e) {}
+  function setTouch(b) {
+    TT.v = !!b;
+    var h = document.documentElement;
+    h.className = h.className.replace(/ ?touch/g, "") + (b ? " touch" : "");
+  }
+  setTouch(TT.v);
+  // rc(texte pour la télécommande, texte pour le tactile)
+  function rc(remote, tactile) { return TT.v ? tactile : remote; }
+
   return {
+    rc: rc, setTouch: setTouch, isTouch: function () { return TT.v; },
     order: order, orderItems: orderItems, reading: reading,
     R: R, pick: pick, shuffle: shuffle, round: round, fmt: fmt, money: money, decs: decs, big: big, frac: frac,
     num: num, choice: choice, yesno: yesno, near: near, place: place, placeTable: placeTable,

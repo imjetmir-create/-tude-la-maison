@@ -1,0 +1,25 @@
+/* Tablettes : écran tactile (.touch) et format vertical (.portrait). Rien de tout ça ne s'applique sur la TV. */
+
+/* tactile : pas de cadre de sélection ni de boutons ▲ ▼, on fait défiler avec le doigt */
+.touch .f.focus { border-color: transparent !important; transform: none !important; box-shadow: none !important; }
+.touch #sbtns { display: none !important; }
+.touch .main.sc { padding-right: 5vh; }
+.touch .btn.key .kb { display: none; }
+.touch .main { -webkit-overflow-scrolling: touch; }
+
+/* serpent : flèches à l'écran */
+.jsnpad { display: grid; grid-template-columns: repeat(3, 11vh); grid-template-rows: repeat(3, 11vh); gap: 1vh; justify-content: center; margin-top: 3vh; }
+.btn.jsnk { margin: 0; min-height: 0; padding: 0; font-size: 5vh; }
+
+/* vertical : les colonnes passent l'une sous l'autre */
+.portrait .quiz, .portrait .excol, .portrait .j4wrap, .portrait .jpwrap, .portrait .jmwrap, .portrait .jdxwrap,
+.portrait .jcowrap, .portrait .jbnwrap { flex-direction: column; align-items: center; gap: 3vh; }
+.portrait .quiz > .qcard, .portrait .quiz > .qside, .portrait .excol > * { width: 100%; flex: none; }
+.portrait .quiz .qcard, .portrait .quiz.jq .qcard { min-height: 0; }
+.portrait .sgrid { grid-template-columns: 1fr 1fr; }
+.portrait .j4side, .portrait .jpside, .portrait .jsnside, .portrait .jdxleft, .portrait .jmright { width: 100%; max-width: 90vh; }
+.portrait .jcorows { min-width: 0; width: 100%; }
+.portrait .btn.jrow { max-width: 100%; }
+.portrait .slide { min-height: 0; }
+.portrait .tgrid { grid-template-columns: 1fr 1fr; }
+.portrait #jsnc { height: auto; width: 92vh; }

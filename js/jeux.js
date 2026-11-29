@@ -476,7 +476,7 @@ window.JEUX = function (A) {
     },
 
     jqset: function () {
-      var s = S(), h = '<div class="hero"><h1>🧠 Le grand quiz</h1><div class="sub">Chacun répond à son tour, avec des questions de son niveau.<br>Appuie sur <b>OK</b> sur une ligne pour changer le joueur.</div><div class="jset">';
+      var s = S(), h = '<div class="hero"><h1>🧠 Le grand quiz</h1><div class="sub">Chacun répond à son tour, avec des questions de son niveau.<br>' + U.rc("Appuie sur <b>OK</b> sur une ligne pour changer le joueur.", "Touche une ligne pour changer le joueur.") + '</div><div class="jset">';
       s.pl.forEach(function (l, i) {
         var L = LV[l];
         h += btn('<span class="jnum" style="background:' + PCOL[i] + '">' + (i + 1) + "</span>" + L.icon + " " + L.name + (L.lab ? " <small>" + L.lab + "</small>" : ""),
@@ -499,7 +499,7 @@ window.JEUX = function (A) {
         q.choices.forEach(function (c, i) {
           h += btn('<span class="kb ' + KEYCOL[i] + '"></span>' + c, "jqa|" + i, { cls: "btn choice" + (s.tried.indexOf(i) >= 0 ? " nope" : ""), def: i === 0, k: "c" + i });
         });
-        h += '</div><div class="hint">Flèches et <b>OK</b>, ou les touches de couleur.</div>';
+        h += "</div>" + U.rc('<div class="hint">Flèches et <b>OK</b>, ou les touches de couleur.</div>', "");
       }
       return h + "</div></div>";
     },
@@ -538,13 +538,13 @@ window.JEUX = function (A) {
       else h += '<div class="jbig">' + dot(C4[s.turn - 1]) + (s.mode && s.turn === 2 ? "🤖 L'ordi réfléchit…" : "À " + (s.mode ? "toi" : j4name(s, s.turn)) + " de jouer") + "</div>";
       h += '<div class="j4sc"><div>' + dot(C4[0]) + j4name(s, 1) + "<b>" + s.sc[0] + "</b></div><div>" + dot(C4[1]) + j4name(s, 2) + "<b>" + s.sc[1] + "</b></div></div>";
       if (over) h += btn("🔄 Nouvelle partie", "j4again", { cls: "btn big2", def: true });
-      else h += '<div class="hint">◀ ▶ pour choisir la colonne,<br><b>OK</b> pour lâcher le jeton.<br>(ou les chiffres 1 à 7)</div>';
+      else h += '<div class="hint">' + U.rc("◀ ▶ pour choisir la colonne,<br><b>OK</b> pour lâcher le jeton.<br>(ou les chiffres 1 à 7)", "Touche une colonne pour y lâcher ton jeton.") + "</div>";
       return h + "</div></div>";
     },
 
     jpset: function () {
       var s = S(), T = ["➖ Pas en jeu", "🙂 Un joueur", "🤖 L'ordi"];
-      var h = '<div class="hero"><h1>🐴 Les petits chevaux</h1><div class="sub">Fais un <b>6</b> pour sortir un cheval, fais le tour du plateau et monte l\'escalier de ta couleur.<br>Si tu tombes sur un cheval adverse, il retourne à l\'écurie ! <b>OK</b> sur une couleur pour la changer.</div><div class="jset">';
+      var h = '<div class="hero"><h1>🐴 Les petits chevaux</h1><div class="sub">Fais un <b>6</b> pour sortir un cheval, fais le tour du plateau et monte l\'escalier de ta couleur.<br>Si tu tombes sur un cheval adverse, il retourne à l\'écurie ! ' + U.rc("<b>OK</b> sur une couleur pour la changer.", "Touche une couleur pour la changer.") + '</div><div class="jset">';
       s.ty.forEach(function (t, c) { h += btn(dot(PC[c]) + "<b>" + PN[c] + "</b> : " + T[t], "jppl|" + c, { cls: "btn jrow" + (t ? "" : " off"), def: c === 0, k: "pl" + c }); });
       h += btn("🐴 Chevaux par couleur : <b>" + s.nh + "</b>" + (s.nh === 2 ? " (partie rapide)" : ""), "jpnh", { cls: "btn jrow", k: "nh" });
       return h + '</div><div class="bar center">' + btn("▶ C'est parti !", "jpgo", { cls: "btn big2 ok", k: "go" }) + "</div></div>";

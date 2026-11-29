@@ -20,7 +20,7 @@
   ];
   var ORDER_LEARN = [
     { t: "Une phrase a un sens", h: "Une phrase, c'est des mots <b>dans le bon ordre</b> :" + big("chat · Le · dort → Le chat dort.") + "La phrase commence par une <b>majuscule</b> et finit par un <b>point</b>." },
-    { t: "Comment faire", h: "1. Je cherche le mot avec une <b>majuscule</b> : c'est souvent le premier.<br>2. Je trouve <b>qui</b> fait l'action, puis le <b>verbe</b>.<br>3. J'ajoute la suite et je <b>relis</b> la phrase : est-ce qu'elle veut dire quelque chose ?<br><br>Avec la télécommande : choisis les mots un par un. <b>⌫ Effacer</b> enlève le dernier mot." }
+    { t: "Comment faire", h: "1. Je cherche le mot avec une <b>majuscule</b> : c'est souvent le premier.<br>2. Je trouve <b>qui</b> fait l'action, puis le <b>verbe</b>.<br>3. J'ajoute la suite et je <b>relis</b> la phrase : est-ce qu'elle veut dire quelque chose ?<br><br>Choisis les mots un par un. <b>⌫ Effacer</b> enlève le dernier mot." }
   ];
   function orderSteps(s) { return ["Cherche le mot avec une majuscule pour commencer, puis le verbe.", "Relis la phrase à voix haute : elle doit avoir du sens.", "La phrase : <b>" + s.split("||")[0].replace(/_/g, " ") + "</b>"]; }
   function orderTheme(bank) {

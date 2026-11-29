@@ -335,7 +335,7 @@ window.JEUX2 = function (A, H) {
     if (!cand.length) for (i = 0; i < 64; i++) if (!sh[i]) cand.push(i);
     return pick(cand);
   }
-  function bnNew(mode) { return { v: "jbn", jg: "🚢 La bataille navale", mode: mode, F: [bPlace(), bPlace()], sh: [fill(64, 0), fill(64, 0)], t: 0, msg: "Choisis une case et appuie sur OK pour tirer !" }; }
+  function bnNew(mode) { return { v: "jbn", jg: "🚢 La bataille navale", mode: mode, F: [bPlace(), bPlace()], sh: [fill(64, 0), fill(64, 0)], t: 0, msg: U.rc("Choisis une case et appuie sur OK pour tirer !", "Touche une case pour tirer !") }; }
   function bnName(s, k) { return s.mode === 1 ? (k === 0 ? "Toi" : "L'ordi") : "Joueur " + (k + 1); }
   var BMSG = { miss: "💧 Dans l'eau…", hit: "💥 Touché ! On rejoue.", sunk: "🔥 Touché, coulé ! On rejoue.", win: "🏆 Toute la flotte est coulée !" };
   function bnFire(s, i) {
@@ -886,7 +886,7 @@ window.JEUX2 = function (A, H) {
         if (def) first = false;
         h += btn(inner, "jdap|" + i, { cls: cls, k: "d" + i, def: def });
       }
-      return h + "</div>" + duoSide(s, names, DC, s.over ? winMsg(s, names, s.wp) : turnMsg(s, names, DC), "jdaagain", s.msg ? '<div class="jmsg">' + s.msg + "</div>" : '<div class="hint">OK sur un pion pour le choisir,<br>puis OK sur la case où il va.</div>') + "</div>";
+      return h + "</div>" + duoSide(s, names, DC, s.over ? winMsg(s, names, s.wp) : turnMsg(s, names, DC), "jdaagain", s.msg ? '<div class="jmsg">' + s.msg + "</div>" : '<div class="hint">' + U.rc("OK sur un pion pour le choisir,<br>puis OK sur la case où il va.", "Touche un pion pour le choisir,<br>puis la case où il va.") + "</div>") + "</div>";
     },
     jbnset: function () { return menuView("🚢 La bataille navale", "Les bateaux sont cachés sur une grille de 8 × 8. Tire case par case pour les trouver.<br>Touché = on rejoue. Le premier qui coule toute la flotte de l'autre gagne !", [["🤖 Contre l'ordi", "jbngo|1"], ["👥 À deux (les bateaux sont placés au hasard et cachés pour les deux)", "jbngo|2"]]); },
     jbn: function () {
@@ -917,7 +917,7 @@ window.JEUX2 = function (A, H) {
         h += '<div class="jsupad">';
         for (var d = 1; d <= N; d++) h += btn(d, "jsup|" + d, { cls: "btn jkey", k: "p" + d });
         h += btn("⌫", "jsup|0", { cls: "btn jkey", k: "p0" }) + "</div>";
-        h += '<div class="hint">OK sur une case, puis choisis le chiffre.<br>Tu peux aussi taper les chiffres de la télécommande.' + (Object.keys(bad).length ? '<br><b style="color:var(--bad)">En rouge : un chiffre en double !</b>' : "") + "</div>";
+        h += '<div class="hint">' + U.rc("OK sur une case, puis choisis le chiffre.<br>Tu peux aussi taper les chiffres de la télécommande.", "Touche une case, puis choisis le chiffre.") + (Object.keys(bad).length ? '<br><b style="color:var(--bad)">En rouge : un chiffre en double !</b>' : "") + "</div>";
       }
       return h + "</div></div>";
     },
@@ -943,23 +943,28 @@ window.JEUX2 = function (A, H) {
         h += '<div class="jbig">Essai ' + (s.rows.length + 1) + " / " + CMAX + '</div><div class="jcocur">';
         s.cur.forEach(function (c, j) { h += btn(peg(c, "big"), "jcos|" + j, { cls: "jslot", k: "s" + j, def: j === 0 }); });
         h += "</div>" + btn("✔ Essayer", "jcot", { cls: "btn ok", k: "try" });
-        h += '<div class="hint">OK sur un pion pour changer sa couleur.</div><div class="jcopal">';
+        h += '<div class="hint">' + U.rc("OK sur un pion pour changer sa couleur.", "Touche un pion pour changer sa couleur.") + '</div><div class="jcopal">';
         for (var c = 0; c < s.k; c++) h += peg(c);
         h += "</div>";
       }
       return h + "</div></div>";
     },
-    jsnset: function () { return menuView("🐍 Le serpent", "Dirige le serpent avec les flèches et mange les pommes pour grandir.<br>Attention à ne pas te mordre la queue !", [["🐢 Lent · on peut traverser les murs", "jsngo|1"], ["🐇 Moyen · attention aux murs", "jsngo|2"], ["🚀 Rapide · attention aux murs", "jsngo|3"]]); },
+    jsnset: function () { return menuView("🐍 Le serpent", "Dirige le serpent " + U.rc("avec les flèches", "avec les flèches à l'écran ou en glissant le doigt") + " et mange les pommes pour grandir.<br>Attention à ne pas te mordre la queue !", [["🐢 Lent · on peut traverser les murs", "jsngo|1"], ["🐇 Moyen · attention aux murs", "jsngo|2"], ["🚀 Rapide · attention aux murs", "jsngo|3"]]); },
     jsn: function () {
       var s = S(), h = '<div class="j4wrap"><canvas id="jsnc" width="' + SW * CS + '" height="' + SHH * CS + '"></canvas><div class="jsnside"><div class="jsnsc">🍎 <b id="jsnsc">' + s.sc + "</b></div><div class=\"sub\">Record : " + Math.max(snBest(s), s.sc) + "</div>";
-      if (s.ph === "ready") h += btn("▶ Commencer", "jsnrun", { cls: "btn big2", def: true }) + '<div class="hint">Les flèches pour tourner.<br><b>OK</b> pour faire une pause.</div>';
+      var tip = U.rc('<div class="hint">Les flèches pour tourner.<br><b>OK</b> pour faire une pause.</div>', "");
+      if (s.ph === "ready") h += btn("▶ Commencer", "jsnrun", { cls: "btn big2", def: true }) + tip;
       else if (s.ph === "pause") h += '<div class="jbig">⏸ Pause</div>' + btn("▶ Reprendre", "jsnrun", { cls: "btn big2", def: true });
       else if (s.ph === "over") h += '<div class="jbig bad">💥 Aïe !</div>' + (s.rec && s.sc ? '<div class="jbig good">🏆 Nouveau record !</div>' : "") + btn("🔄 Rejouer", "jsnagain", { cls: "btn big2", def: true });
-      else h += '<div class="hint">Les flèches pour tourner.<br><b>OK</b> pour faire une pause.</div><div class="f def" data-a="jsnpause" data-k="run"></div>';
+      else h += tip + '<div class="f def" data-a="jsnpause" data-k="run"></div>';
+      if (U.isTouch() && s.ph !== "over") {
+        h += '<div class="jsnpad"><i></i>' + btn("▲", "jsnd|1", { cls: "btn jsnk" }) + "<i></i>" + btn("◀", "jsnd|0", { cls: "btn jsnk" }) +
+          (s.ph === "run" ? btn("⏸", "jsnpause", { cls: "btn jsnk" }) : "<i></i>") + btn("▶", "jsnd|2", { cls: "btn jsnk" }) + "<i></i>" + btn("▼", "jsnd|3", { cls: "btn jsnk" }) + "<i></i></div>";
+      }
       setTimeout(function () { if (S() === s) snDraw(s); }, 0);
       return h + "</div></div>";
     },
-    jmmset: function () { return menuView("🔍 Les mots mêlés", "Retrouve les mots cachés dans la grille.<br><b>OK</b> sur la première lettre, puis <b>OK</b> sur la dernière lettre du mot.", [["⭐ Facile · 8 × 8, mots → et ↓", "jmmgo|1"], ["⭐⭐ Moyen · 10 × 10, aussi en diagonale", "jmmgo|2"], ["⭐⭐⭐ Difficile · 12 × 12, dans tous les sens", "jmmgo|3"]]); },
+    jmmset: function () { return menuView("🔍 Les mots mêlés", "Retrouve les mots cachés dans la grille.<br>" + U.rc("<b>OK</b> sur la première lettre, puis <b>OK</b> sur la dernière lettre du mot.", "Touche la première lettre, puis la dernière lettre du mot."), [["⭐ Facile · 8 × 8, mots → et ↓", "jmmgo|1"], ["⭐⭐ Moyen · 10 × 10, aussi en diagonale", "jmmgo|2"], ["⭐⭐⭐ Difficile · 12 × 12, dans tous les sens", "jmmgo|3"]]); },
     jmm: function () {
       var s = S(), N = s.size, own = {}, h;
       s.W.forEach(function (w) { if (w.found) w.cells.forEach(function (c) { own[c] = w.col; }); });
@@ -971,12 +976,12 @@ window.JEUX2 = function (A, H) {
       s.W.forEach(function (w) { h += '<span class="' + (w.found ? "ok" : "") + '"' + (w.found ? ' style="background:' + w.col + '"' : "") + ">" + w.w + "</span>"; });
       h += "</div>";
       if (s.win) h += '<div class="jbig good">🎉 Tous les mots sont trouvés !</div>' + btn("🔄 Nouvelle grille", "jmmnew", { cls: "btn big2", def: true });
-      else h += '<div class="hint">' + (s.start >= 0 ? "Maintenant, <b>OK</b> sur la dernière lettre du mot." : "<b>OK</b> sur la première lettre d'un mot.") + "</div>" + btn("💡 Un indice", "jmmhint", { k: "hint" });
+      else h += '<div class="hint">' + (s.start >= 0 ? U.rc("Maintenant, <b>OK</b> sur la dernière lettre du mot.", "Maintenant, touche la dernière lettre du mot.") : U.rc("<b>OK</b> sur la première lettre d'un mot.", "Touche la première lettre d'un mot.")) + "</div>" + btn("💡 Un indice", "jmmhint", { k: "hint" });
       return h + "</div></div>";
     },
 
     jxset: function () {
-      var s = S(), G = SETUP[s.game], h = '<div class="hero"><h1>' + G.title + '</h1><div class="sub">' + G.sub + '<br><b>OK</b> sur une ligne pour changer le joueur.</div><div class="jset">';
+      var s = S(), G = SETUP[s.game], h = '<div class="hero"><h1>' + G.title + '</h1><div class="sub">' + G.sub + "<br>" + U.rc("<b>OK</b> sur une ligne pour changer le joueur.", "Touche une ligne pour changer le joueur.") + '</div><div class="jset">';
       s.ty.forEach(function (t, i) {
         var T = G.types[t];
         h += btn('<span class="jnum" style="background:' + PCOL[i] + '">' + (i + 1) + "</span>" + T.i + " " + T.n, "jxpl|" + i, { cls: "btn jrow" + (t ? "" : " off"), def: i === 0, k: "pl" + i });
@@ -1030,7 +1035,7 @@ window.JEUX2 = function (A, H) {
         h += "</div>";
         if (human && s.rolls < 3) h += btn("🎲 Lancer les dés <small>(" + (3 - s.rolls) + " restant" + (3 - s.rolls > 1 ? "s" : "") + ")</small>", "jdxr", { cls: "btn big2", k: "roll", def: true });
         else if (!human) h += '<div class="f def jdxwait" data-a="jpnop" data-k="roll">🤖 L\'ordi joue…</div>';
-        h += '<div class="hint">' + (human ? (s.rolls === 0 ? "Lance les dés !" : s.rolls < 3 ? "OK sur un dé pour le garder, puis relance.<br>Ou choisis une ligne dans la feuille de points →" : "Choisis une ligne dans la feuille de points →") : "") + "</div>";
+        h += '<div class="hint">' + (human ? (s.rolls === 0 ? "Lance les dés !" : s.rolls < 3 ? U.rc("OK sur", "Touche") + " un dé pour le garder, puis relance.<br>Ou choisis une ligne dans la feuille de points →" : "Choisis une ligne dans la feuille de points →") : "") + "</div>";
       } else h += '<div class="bar center">' + btn("🔄 Rejouer", "back", { def: true }) + "</div>";
       h += '<div class="jmsg">' + (s.msg || "") + '</div></div><table class="jdxt"><tr><th></th>';
       s.P.forEach(function (pl, j) { h += '<th style="color:' + pl.col + '"' + (j === s.t && !s.over ? ' class="on"' : "") + ">" + pl.icon + "<br>" + pl.name + "</th>"; });
@@ -1107,6 +1112,7 @@ window.JEUX2 = function (A, H) {
     else if (name === "jcot") coTry(s);
     else if (name === "jsngo") A.go(snNew(n));
     else if (name === "jsnrun") snGo(s);
+    else if (name === "jsnd") { if (s.ph === "run" || s.ph === "ready") snDir(s, [[-1, 0], [0, -1], [1, 0], [0, 1]][n]); }
     else if (name === "jsnpause") { if (s.ph === "run") { s.ph = "pause"; A.set(s); } }
     else if (name === "jsnagain") A.set(snNew(s.lv));
     else if (name === "jmmgo") A.go(mmGen(n));
@@ -1127,6 +1133,18 @@ window.JEUX2 = function (A, H) {
     else return false;
     return true;
   }
+
+  // Serpent sur tablette : on peut aussi glisser le doigt
+  var tx = null;
+  document.addEventListener("touchstart", function (e) { var s = S(); tx = s && s.v === "jsn" && e.touches.length ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    var s = S(), t = e.changedTouches && e.changedTouches[0];
+    if (!tx || !t || !s || s.v !== "jsn" || (s.ph !== "run" && s.ph !== "ready")) { tx = null; return; }
+    var dx = t.clientX - tx[0], dy = t.clientY - tx[1];
+    tx = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
+    snDir(s, Math.abs(dx) > Math.abs(dy) ? [sgn(dx), 0] : [0, sgn(dy)]);
+  }, { passive: true });
 
   function key(k) {
     var s = S(), cur = A.cur() || "";

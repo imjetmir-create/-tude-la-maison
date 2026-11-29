@@ -48,6 +48,15 @@
 
   /* ---------- Navigation entre écrans ---------- */
   var app = document.getElementById("app"), S = null, hist = [], focusKey = null, timer = null;
+  // Tablette : tout est dessiné pour un écran 16:9 ; sur un autre format, on réduit l'échelle (rien ne change sur la TV)
+  function fitScreen() {
+    var W = window.innerWidth, H = window.innerHeight, por = H > W, z = por ? W / H : Math.min(1, W / H / 1.7), h = document.documentElement;
+    if (z > 0.97) z = 1;
+    h.className = h.className.replace(/ ?portrait/g, "") + (por ? " portrait" : "");
+    app.style.zoom = z === 1 ? "" : z.toFixed(3);
+  }
+  fitScreen();
+  window.addEventListener("resize", function () { fitScreen(); if (S) render(); });
   function go(state) { if (S) hist.push({ s: S, f: focusKey }); S = state; focusKey = null; render(); }
   function back() {
     clearTimeout(timer);
@@ -272,11 +281,11 @@
     if (q.type === "choice") {
       h = '<div class="choices">';
       q.choices.forEach(function (c, i) { h += btn('<span class="kb ' + COLORS[i] + '"></span>' + c, "qchoice|" + i, { cls: "btn choice", def: i === 0, k: "c" + i }); });
-      return h + '</div><div class="hint">Choisis avec les flèches et <b>OK</b>, ou avec les touches de couleur.</div>';
+      return h + "</div>" + U.rc('<div class="hint">Choisis avec les flèches et <b>OK</b>, ou avec les touches de couleur.</div>', "");
     }
     h = '<div class="pad">';
     ["7", "8", "9", "4", "5", "6", "1", "2", "3", ",", "0", "⌫"].forEach(function (k) { h += btn((k === "," ? '<span class="kb yellow"></span>' : k === "⌫" ? '<span class="kb red"></span>' : "") + k, "key|" + k, { cls: "btn key", def: k === "5", k: "k" + k }); });
-    return h + "</div>" + btn("✔ Valider", "qok", { cls: "btn ok", k: "kok" }) + '<div class="hint">Tu peux aussi taper avec les chiffres de la télécommande.<br>Touche <span class="kb yellow"></span> jaune = virgule · touche <span class="kb red"></span> rouge = effacer</div>';
+    return h + "</div>" + btn("✔ Valider", "qok", { cls: "btn ok", k: "kok" }) + U.rc('<div class="hint">Tu peux aussi taper avec les chiffres de la télécommande.<br>Touche <span class="kb yellow"></span> jaune = virgule · touche <span class="kb red"></span> rouge = effacer</div>', "");
   }
 
   /* ---------- Défi éclair : 60 secondes ---------- */
@@ -385,7 +394,7 @@
       h += btn('<div class="av big"><svg viewBox="0 0 100 100" style="width:11vh;height:11vh" fill="#fbfaf6" stroke="#1a1a1a" stroke-width="4" stroke-linejoin="round">' +
         '<path d="M30 79 C29 63 39 55 46 47 C38 50 30 53 25 47 C22 41 33 30 39 24 L41 12 L50 21 C67 23 77 41 74 79 Z"/><circle cx="44" cy="32" r="3.5" fill="#1a1a1a" stroke="none"/>' +
         '<rect x="20" y="80" width="60" height="11" rx="3"/></svg></div><div class="pn">Échecs</div><div class="pc">Jouer et apprendre</div>', "link|echecs/", { cls: "card" });
-      return h + '</div><div class="hint">Flèches pour choisir · <b>OK</b> pour valider · <b>Retour</b> pour revenir</div></div>';
+      return h + '</div><div class="hint">' + U.rc("Flèches pour choisir · <b>OK</b> pour valider · <b>Retour</b> pour revenir", "Touche une carte pour choisir · <b>⬅ Retour</b> pour revenir") + "</div></div>";
     },
     subjects: function () {
       var p = profile(S.pid), h = '<div class="hero"><h1>' + p.icon + " Salut " + p.name + " !</h1><div class=\"sub\">Que veux-tu travailler ?</div><div class=\"cards c4\">";
@@ -540,7 +549,7 @@
       var q = S.q, done = S.k >= q.steps.length, h = '<div class="kicker">🤝 On essaie ensemble · exemple ' + S.n + " / 3</div>";
       if (done) { prog(S.pid, S.tid).ex = true; save(); }
       h += '<div class="excol' + (q.text.indexOf('class="texte"') >= 0 ? " read" : "") + '"><div class="qcard">' + sayBtn(q, done) + q.text + choicesList(q) + (done ? '<div class="ans">Réponse : <b>' + answerText(q) + "</b></div>" : "") + "</div>";
-      h += '<div class="expl">' + (S.k ? stepsHTML(q, S.k) : '<div class="sub">Essaie d\'abord de trouver toi-même, puis appuie sur <b>OK</b> pour voir la correction pas à pas.</div>') + "</div></div>";
+      h += '<div class="expl">' + (S.k ? stepsHTML(q, S.k) : '<div class="sub">Essaie d\'abord de trouver toi-même, puis appuie sur ' + U.rc("<b>OK</b>", "<b>▶ Étape suivante</b>") + ' pour voir la correction pas à pas.</div>') + "</div></div>";
       h += '<div class="bar">' + (S.k > 0 ? btn("◀ Étape précédente", "exprev") : "") + (!done ? btn("▶ Étape suivante", "exnext", { def: true }) : S.n < 3 ? btn("🔄 Autre exemple", "exmore", { def: true }) : "") +
         btn("✏️ Sur ma feuille", "step|sheet", { def: done && S.n >= 3 }) + "</div>";
       return h;
